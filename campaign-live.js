@@ -93,31 +93,50 @@
     block.append(el('dt','',title),el('dd','',text(value)));
     list.append(block);
   }
-  function card(row, version) {
+  function card(row, version, cardKey, expanded) {
     const key = sections[row.status];
     const article = el('article','campaign live-card');
-    cover(article,row,version);
-    const body = el('div','campaign-body');
-    body.append(el('span','live-badge '+key,row.status));
-    if (text(row.genre)) body.append(el('p','genre',text(row.genre)));
-    body.append(el('h3','',row.name));
+    const disclosure = el('details','live-disclosure');
+    disclosure.dataset.campaignKey = cardKey;
+    disclosure.open = expanded;
+    const summary = el('summary','live-card-summary');
+    cover(summary,row,version);
+    const preview = el('div','campaign-body live-preview');
+    preview.append(el('span','live-badge '+key,row.status));
+    if (text(row.genre)) preview.append(el('p','genre',text(row.genre)));
+    preview.append(el('h3','',row.name));
     const quick = el('dl','quick');
     detail(quick,'Players',text(row.players) || '—');
     detail(quick,'Sessions played',text(row.sessions) || '—');
-    body.append(quick);
+    preview.append(quick);
+    const affordance = el('span','live-toggle');
+    affordance.append(el('span','live-open-label','View campaign details'),el('span','live-close-label','Hide campaign details'));
+    const chevron = el('span','live-chevron');
+    chevron.setAttribute('aria-hidden','true');
+    affordance.append(chevron);
+    preview.append(affordance);
+    summary.append(preview);
+    disclosure.append(summary);
+    const body = el('div','campaign-body live-expanded');
     if (text(row.premise)) {
       const premise = el('div','premise');
-      premise.append(el('p','',text(row.premise)));
+      premise.append(el('h4','live-detail-heading','Premise'),el('p','',text(row.premise)));
       body.append(premise);
     }
-    if (text(row.description)) body.append(el('p','description',text(row.description)));
+    if (text(row.description)) {
+      const description = el('div','description');
+      description.append(el('h4','live-detail-heading','Description'),el('p','',text(row.description)));
+      body.append(description);
+    }
     const info = el('dl','details');
     detail(info,'Gameplay focus',row.focus);
     detail(info,'Setting',row.setting);
     detail(info,'Started',row.startDate);
     detail(info,'Last session',row.lastSession);
     if (info.children.length) body.append(info);
-    article.append(body);
+    if (!body.children.length) body.append(el('p','','No additional campaign information has been added.'));
+    disclosure.append(body);
+    article.append(disclosure);
     return article;
   }
   function clear(showEmpty = false) {
@@ -130,6 +149,8 @@
     }
   }
   function render(rows) {
+    const expandedKeys = new Set(Array.from(document.querySelectorAll('.live-disclosure[open]'), item => item.dataset.campaignKey));
+    const occurrences = new Map();
     clear(true);
     observer = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
       for (const entry of entries) if (entry.isIntersecting) {
@@ -141,7 +162,13 @@
       const group = rows.filter(row => sections[row.status] === key);
       const container = by('cards',key);
       const fragment = document.createDocumentFragment();
-      group.forEach(row => fragment.append(card(row,generation)));
+      group.forEach(row => {
+        const base = JSON.stringify([row.name,row.imageId || row.imageURL || '']);
+        const occurrence = (occurrences.get(base) || 0) + 1;
+        occurrences.set(base,occurrence);
+        const cardKey = base + ':' + occurrence;
+        fragment.append(card(row,generation,cardKey,expandedKeys.has(cardKey)));
+      });
       container.append(fragment);
       by('count',key).textContent = group.length + (group.length === 1 ? ' campaign' : ' campaigns');
       by('empty',key).hidden = group.length !== 0;
