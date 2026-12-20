@@ -11,3 +11,7 @@
 
 /* HTTP reachability status */
 .server-dashboard{padding-block:clamp(35px,6vw,80px)}.server-dashboard .server-content{width:min(720px,100%);max-width:720px}.server-card{margin:28px 0 24px;text-align:left;background:var(--surface);border:1px solid var(--line);padding:clamp(18px,4vw,36px);border-radius:14px}.server-card-header{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:14px}.server-card h2{font-size:clamp(1.6rem,3vw,2.1rem)}.server-status-badge{display:inline-flex;align-items:center;gap:8px;align-self:start;border:1px solid #625746;border-radius:20px;padding:5px 11px;background:#28241e;color:var(--gold);font-size:.82rem;font-weight:650;line-height:1.4;white-space:nowrap}.server-status-dot{width:9px;height:9px;border-radius:50%;background:currentColor;flex-shrink:0}.server-status-badge[data-state="online"]{color:#8fdbad;background:#1d3028;border-color:#41664d}.server-status-badge[data-state="offline"]{color:#f3a29b;background:#342525;border-color:#785050}.server-card [data-server-checked]{font-size:.93rem}.server-card .server-monitor-note{font-size:.81rem;margin-top:12px;line-height:1.5}.server-card .buttons{justify-content:flex-start}.server-card button:disabled{opacity:.55;cursor:wait}.server-card button{cursor:pointer}.portal-card .server-status-badge{margin-top:auto}
+
+/* Four destinations on the homepage. */
+@media(min-width:851px){.portal-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
