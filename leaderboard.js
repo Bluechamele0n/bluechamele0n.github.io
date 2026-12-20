@@ -14,6 +14,12 @@
   const refresh = document.getElementById("refresh-results");
   const fallback = document.getElementById("results-fallback");
   const frame = document.getElementById("results-frame");
+  const details = document.getElementById("leaderboard-details");
+  // The homepage stays compact; direct links and the Results navigation open the panel.
+  function revealResults() { if (location.hash === "#results") details.open = true; }
+  window.addEventListener("hashchange", revealResults);
+  document.querySelectorAll('a[href="#results"]').forEach(link => link.addEventListener("click", () => { details.open = true; }));
+  revealResults();
   let inFlight = false, lastSuccess = null;
 
   // RFC4180-style CSV parsing, including quoted commas, escaped quotes and CRLF.
