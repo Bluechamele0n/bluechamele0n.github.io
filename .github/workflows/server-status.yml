@@ -16,12 +16,25 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
-      - name: Check HTTP reachability
+      - name: Probe HTTP reachability
+        id: probe
         shell: bash
         run: |
           set -eu
-          status="$(curl --silent --show-error --output /dev/null --connect-timeout 5 --max-time 12 --retry 1 --retry-delay 2 --retry-max-time 25 --write-out '%{http_code}' http://98.128.204.181/)"
-          case "$status" in
-            [1-5][0-9][0-9]) echo "Server returned HTTP $status";;
-            *) echo "No valid HTTP response"; exit 1;;
-          esac
+          command -v curl >/dev/null
+          reachable=false
+          if status="$(curl --silent --show-error --output /dev/null --connect-timeout 5 --max-time 12 --retry 1 --retry-delay 2 --retry-max-time 25 --write-out '%{http_code}' http://98.128.204.181/)"; then
+            case "$status" in
+              [1-5][0-9][0-9]) reachable=true; echo "Server returned HTTP $status";;
+              *) echo "No valid HTTP response";;
+            esac
+          else
+            echo "Server did not respond to the HTTP check."
+          fi
+          echo "reachable=$reachable" >> "$GITHUB_OUTPUT"
+      - name: Server online
+        if: steps.probe.outputs.reachable == 'true'
+        run: echo "Online"
+      - name: Server offline
+        if: steps.probe.outputs.reachable == 'false'
+        run: echo "Offline"
